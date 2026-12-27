@@ -674,6 +674,59 @@
             transition: width 0.45s var(--ease);
         }
 
+        /* ---------- التحكم في حجم خط الأذكار ---------- */
+        .font-size-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 14px 0 10px;
+        }
+
+        .fs-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-inline-end: 2px;
+        }
+
+        .fs-btn {
+            border: 1.5px solid var(--line);
+            background: var(--surface-2);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.2;
+            transition: var(--transition);
+        }
+
+        .fs-btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        .fs-btn[aria-pressed="true"] {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .fs-btn:active {
+            transform: scale(0.96);
+        }
+
+        #view-azkar[data-font="lg"] .dhikr-text {
+            font-size: 1.22rem;
+            line-height: 2.05;
+        }
+
+        #view-azkar[data-font="xl"] .dhikr-text {
+            font-size: 1.45rem;
+            line-height: 2.15;
+        }
+
         /* ---------- عنصر الذكر في صفحة الأذكار ---------- */
         .dhikr-item {
             background: var(--surface-2);
@@ -1464,6 +1517,13 @@
                 <div class="tabs">
                     <button id="tab-sabah" class="tab-btn active">أذكار الصباح ☀️</button>
                     <button id="tab-masaa" class="tab-btn">أذكار المساء 🌙</button>
+                </div>
+
+                <div class="font-size-control" role="group" aria-label="حجم خط الأذكار">
+                    <span class="fs-label">حجم الخط</span>
+                    <button type="button" class="fs-btn" data-size="md" aria-pressed="true">عادي</button>
+                    <button type="button" class="fs-btn" data-size="lg" aria-pressed="false">كبير</button>
+                    <button type="button" class="fs-btn" data-size="xl" aria-pressed="false">أكبر</button>
                 </div>
 
                 <div class="progress-wrapper">
@@ -2633,6 +2693,27 @@ if ('serviceWorker' in navigator) {
     });
 }
 // ===== نهاية تسجيل الـ Service Worker =====
+</script>
+<script>
+// حجم خط الأذكار: عادي / كبير / أكبر — محفوظ بعد إعادة التحميل
+(function () {
+    const KEY = 'hisn_adhkar_font';
+    const azkarView = document.getElementById('view-azkar');
+    const buttons = Array.from(document.querySelectorAll('.fs-btn'));
+
+    function apply(size) {
+        if (!azkarView || !['md', 'lg', 'xl'].includes(size)) size = 'md';
+        if (azkarView) azkarView.setAttribute('data-font', size);
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+        try { localStorage.setItem(KEY, size); } catch (e) {}
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => apply(b.dataset.size)));
+
+    let saved = 'md';
+    try { saved = localStorage.getItem(KEY) || 'md'; } catch (e) {}
+    apply(saved);
+})();
 </script>
 </body>
 </html>
