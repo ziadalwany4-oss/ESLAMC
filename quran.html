@@ -203,6 +203,19 @@
 
     .surah-meta { font-size: .74rem; color: var(--muted); font-weight: 700; }
 
+    .sr-text {
+        flex: 0 0 auto;
+        font-size: .7rem;
+        font-weight: 800;
+        color: var(--muted);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 9px;
+        background: var(--surface);
+        line-height: 1.4;
+    }
+    .surah-row:hover .sr-text { border-color: var(--accent-color); color: var(--primary-color); }
+
     /* ---------- القارئ ---------- */
     .reader-head {
         display: flex;
@@ -484,6 +497,53 @@
     }
     .m-fs:active { transform: scale(.93); }
     .m-fs svg { display: block; width: 20px; height: 20px; }
+
+    /* ===== علامة الصفحة ===== */
+    .m-bm {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 4;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 12px;
+        border: 1.5px solid rgba(11, 60, 41, .22);
+        background: rgba(255, 255, 255, .93);
+        color: #0b3c29;
+        font-size: 1.05rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(11, 60, 41, .18);
+        opacity: .8;
+        transition: opacity .25s var(--ease), transform .15s var(--ease), background-color .2s var(--ease);
+    }
+    .m-bm:active { transform: scale(.93); }
+    .m-bm.on { background: #fff6dc; border-color: var(--accent-color); opacity: 1; }
+    body.mfs-on .m-bm {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        opacity: .72;
+    }
+    body.mfs-on .m-bm.on { opacity: 1; }
+
+    /* ===== العلامات ===== */
+    .mk-head { font-size: .82rem; font-weight: 800; color: var(--primary-color); margin-bottom: 8px; }
+    .pm-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pm-chip {
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 800;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1.5px solid var(--accent-color);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+    }
     .m-fs .ico-min { display: none; }
     body.mfs-on .m-fs .ico-max { display: none; }
     body.mfs-on .m-fs .ico-min { display: block; }
@@ -550,6 +610,7 @@
                     <div class="m-state-in" id="m-state-text"></div>
                     <button id="m-retry" type="button" hidden>حاول تاني</button>
                 </div>
+                <button class="m-bm" id="m-bm" type="button" aria-label="علّم الصفحة" title="علّم الصفحة" aria-pressed="false">🔖</button>
                 <button class="m-fs" id="m-fs" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="ico-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg><svg class="ico-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M20 9h-5V4"/><path d="M15 20v-5h5"/><path d="M4 15h5v5"/></svg></button>
             </div>
             <div class="m-nav">
@@ -616,21 +677,6 @@
         </div>
     </section>
 
-    <!-- ===== القارئ ===== -->
-    <section id="reader" hidden>
-        <div class="reader-head">
-            <button class="btn" id="back-to-list" type="button">← السور</button>
-            <button class="btn" id="prev-surah" type="button">السورة السابقة</button>
-            <button class="btn" id="next-surah" type="button">السورة التالية</button>
-            <button class="btn" id="to-mushaf" type="button">📖 صفحة المصحف</button>
-        </div>
-        <div class="card">
-            <h2 id="reader-title" class="center" style="margin:0 0 2px; font-size:1.3rem;"></h2>
-            <div class="center muted" id="reader-sub"></div>
-            <div class="bismillah" id="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-            <div id="ayahs"></div>
-        </div>
-    </section>
 </main>
 
 <footer class="credit">
@@ -691,7 +737,6 @@
             var el = $('tab-' + t);
             if (el) el.hidden = (t !== name);
         });
-        $('reader').hidden = true;
         Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
             b.classList.toggle('on', b.getAttribute('data-tab') === name);
         });
@@ -729,7 +774,8 @@
             box.innerHTML = html || '<div class="loading">مفيش سورة بالاسم ده.</div>';
             box.onclick = function (e) {
                 var r = e.target.closest('.surah-row');
-                if (r) openSurah(+r.getAttribute('data-s'));
+                if (!r) return;
+                openSurahInMushaf(+r.getAttribute('data-s'));
             };
         }).catch(function () {
             box.innerHTML = '<div class="loading">تعذّر تحميل المصحف. اتأكد من الاتصال أول مرة.</div>';
@@ -738,116 +784,44 @@
 
     $('filter').addEventListener('input', function (e) { renderList(e.target.value); });
 
-    // ===== القارئ =====
-    function openSurah(n, ayah) {
-        loadQuran().then(function (d) {
-            var s = d.surahs[n - 1];
-            if (!s) return;
-            current = { n: n, a: ayah || 0 };
-
-            $('reader-title').textContent = 'سورة ' + s.name;
-            $('reader-sub').textContent = s.type + ' · ' + arNum(s.count) + ' آية';
-            $('bismillah').hidden = (n === 1 || n === 9);
-
-            var marks = lsGet(K_MARKS, []);
-            var html = '';
-            s.ayahs.forEach(function (t, i) {
-                var num = i + 1;
-                var on = marks.some(function (m) { return m.s === n && m.a === num; });
-                html += '<div class="ayah" id="a-' + num + '" data-a="' + num + '">' + t +
-                    ' <span class="ayah-num">' + arNum(num) + '</span>' +
-                    ' <button class="ayah-mark' + (on ? ' on' : '') + '" type="button" data-s="' + n + '" data-a="' + num + '" aria-label="علامة">🔖</button>' +
-                    '</div>';
-            });
-            $('ayahs').innerHTML = html;
-
-            $('prev-surah').disabled = (n === 1);
-            $('next-surah').disabled = (n === 114);
-
-            ['mushaf', 'list', 'search', 'wird', 'marks'].forEach(function (t) { $('tab-' + t).hidden = true; });
-            $('reader').hidden = false;
-            Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.classList.remove('on'); });
-
-            if (ayah) {
-                var el = $('a-' + ayah);
-                if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'center' }); }
-            } else {
-                window.scrollTo(0, 0);
-            }
-            saveLast(n, ayah || 1);
+    // ===== فتح صفحة سورة أو آية في المصحف =====
+    function openAt(n, ayah) {
+        showTab('mushaf');
+        loadQuran().then(function () {
+            buildIndex();
+            showPage(pageOf(n, ayah || 1));
         });
     }
 
-    function saveLast(n, a) {
-        lsSet(K_LAST, { s: n, a: a, ts: Date.now() });
-        renderResume();
-    }
-
-    $('back-to-list').addEventListener('click', function () { showTab('list'); });
-    $('prev-surah').addEventListener('click', function () { if (current.n > 1) openSurah(current.n - 1); });
-    $('next-surah').addEventListener('click', function () { if (current.n < 114) openSurah(current.n + 1); });
-
-    // تتبّع آخر آية ظاهرة
-    var trackTimer = null;
-    window.addEventListener('scroll', function () {
-        if ($('reader').hidden) return;
-        clearTimeout(trackTimer);
-        trackTimer = setTimeout(function () {
-            var nodes = document.querySelectorAll('.ayah');
-            var best = null;
-            for (var i = 0; i < nodes.length; i++) {
-                var r = nodes[i].getBoundingClientRect();
-                if (r.top >= -20 && r.top <= window.innerHeight * 0.5) { best = nodes[i]; break; }
-            }
-            if (best) saveLast(current.n, +best.getAttribute('data-a'));
-        }, 400);
-    }, { passive: true });
-
-    // العلامات
-    $('ayahs').addEventListener('click', function (e) {
-        var b = e.target.closest('.ayah-mark');
-        if (!b) return;
-        var s = +b.getAttribute('data-s'), a = +b.getAttribute('data-a');
-        var marks = lsGet(K_MARKS, []);
-        var i = marks.findIndex(function (m) { return m.s === s && m.a === a; });
-        if (i >= 0) { marks.splice(i, 1); b.classList.remove('on'); }
-        else { marks.push({ s: s, a: a, ts: Date.now() }); b.classList.add('on'); }
-        lsSet(K_MARKS, marks);
-    });
+    function openSurahInMushaf(n) { openAt(n, 1); }
 
     function renderMarks() {
         var box = $('marks-list');
-        var marks = lsGet(K_MARKS, []);
-        if (!marks.length) { box.innerHTML = '<div class="muted">لسه مفيش علامات. دوس 🔖 جنب أي آية.</div>'; return; }
-        loadQuran().then(function (d) {
-            var html = '';
-            marks.slice().reverse().forEach(function (m) {
-                var s = d.surahs[m.s - 1];
-                if (!s) return;
-                var t = s.ayahs[m.a - 1] || '';
-                html += '<div class="result" data-s="' + m.s + '" data-a="' + m.a + '">' +
-                    '<div class="where">' + s.name + ' · آية ' + arNum(m.a) + '</div>' +
-                    '<div class="txt">' + t.slice(0, 160) + (t.length > 160 ? '…' : '') + '</div></div>';
+        var pmarks = lsGet(K_PMARKS, []).slice().sort(function (a, b) { return a - b; });
+        var html = '';
+        if (pmarks.length) {
+            html += '<div class="pm-row">';
+            pmarks.forEach(function (p) {
+                html += '<button class="pm-chip" type="button" data-p="' + p + '">صفحة ' + arNum(p) + '</button>';
             });
-            box.innerHTML = html;
-            box.onclick = function (e) {
-                var r = e.target.closest('.result');
-                if (r) openSurah(+r.getAttribute('data-s'), +r.getAttribute('data-a'));
-            };
-        });
+            html += '</div>';
+        } else {
+            html += '<div class="muted">لسه مفيش صفحة متعلّمة. افتح المصحف ودوس 🔖 فوق الصفحة.</div>';
+        }
+        box.innerHTML = html;
+        box.onclick = function (e) {
+            var c = e.target.closest('.pm-chip');
+            if (c) { showTab('mushaf'); showPage(+c.getAttribute('data-p')); }
+        };
     }
 
     // ===== آخر قراءة =====
     function renderResume() {
-        var last = lsGet(K_LAST, null);
-        if (!last || !last.s) { $('resume-card').hidden = true; return; }
-        loadQuran().then(function (d) {
-            var s = d.surahs[last.s - 1];
-            if (!s) return;
-            $('resume-text').textContent = 'سورة ' + s.name + ' · آية ' + arNum(last.a || 1);
-            $('resume-card').hidden = false;
-            $('resume-btn').onclick = function () { openSurah(last.s, last.a || 1); };
-        });
+        var p = lsGet(K_PAGE, 0);
+        if (!p || p <= 1) { $('resume-card').hidden = true; return; }
+        $('resume-text').textContent = 'صفحة ' + arNum(p) + ' من ٦٠٤';
+        $('resume-card').hidden = false;
+        $('resume-btn').onclick = function () { showTab('mushaf'); showPage(p); };
     }
 
     // ===== البحث =====
@@ -873,6 +847,7 @@
         var box = $('q-results');
         if (q.length < 2) { box.innerHTML = ''; $('q-hint').textContent = 'اكتب حرفين على الأقل.'; return; }
         loadQuran().then(function (d) {
+            buildIndex();
             var nq = norm(q);
             var hits = [];
             for (var i = 0; i < d.surahs.length && hits.length < 80; i++) {
@@ -895,13 +870,13 @@
                     snippet = (start > 0 ? '…' : '') + t.slice(start, start + 220) + '…';
                 }
                 html += '<div class="result" data-s="' + h.s + '" data-a="' + h.a + '">' +
-                    '<div class="where">' + h.name + ' · آية ' + arNum(h.a) + '</div>' +
+                    '<div class="where">' + h.name + ' · آية ' + arNum(h.a) + ' · صفحة ' + arNum(pageOf(h.s, h.a)) + '</div>' +
                     '<div class="txt">' + snippet + '</div></div>';
             });
             box.innerHTML = html;
             box.onclick = function (e) {
                 var r = e.target.closest('.result');
-                if (r) openSurah(+r.getAttribute('data-s'), +r.getAttribute('data-a'));
+                if (r) openAt(+r.getAttribute('data-s'), +r.getAttribute('data-a'));
             };
         });
     }
@@ -954,7 +929,7 @@
                 : 'لسه ما خلصتش ورد النهارده.';
             $('wird-done').disabled = done;
 
-            $('wird-open').onclick = function () { openSurah(first.s, first.a); };
+            $('wird-open').onclick = function () { openAt(first.s, first.a); };
             $('wird-done').onclick = function () {
                 var w2 = getWird();
                 var lastA = p[p.length - 1];
@@ -980,6 +955,7 @@
 
     // ===== المصحف: صور صفحات المصحف المدني =====
     var K_PAGE = 'hisn_q_page';
+    var K_PMARKS = 'hisn_q_pmarks';
     var PAGE_COUNT = 604;
     var IMG_BASE = 'quran-pages/';
     var RATIO = 807 / 1205; // بيتظبط من مقاس الصفحة نفسها لما تتحمّل
@@ -1049,6 +1025,7 @@
         var img = $('m-img');
         var url = pageUrl(p);
         $('m-page').textContent = arNum(p) + ' / ٦٠٤';
+        renderPageMark();
         $('m-prev').disabled = (p === 1);
         $('m-next').disabled = (p === PAGE_COUNT);
         lsSet(K_PAGE, p);
@@ -1094,6 +1071,27 @@
         frame.style.width = w + 'px';
         frame.style.height = h + 'px';
     }
+
+    // ===== علامة الصفحة =====
+    function renderPageMark() {
+        var b = $('m-bm');
+        if (!b) return;
+        var on = lsGet(K_PMARKS, []).indexOf(page) >= 0;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? 'شيل علامة الصفحة' : 'علّم الصفحة');
+        b.title = on ? 'شيل علامة الصفحة' : 'علّم الصفحة';
+    }
+
+    $('m-bm').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var list = lsGet(K_PMARKS, []);
+        var i = list.indexOf(page);
+        if (i >= 0) list.splice(i, 1); else list.push(page);
+        lsSet(K_PMARKS, list);
+        renderPageMark();
+        if (!$('tab-marks').hidden) renderMarks();
+    });
 
     function goPage(p) {
         if (p < 1 || p > PAGE_COUNT || p === page) return;
@@ -1232,15 +1230,6 @@
         if (n === page) return;
         if ($('tab-mushaf').hidden) showTab('mushaf');
         showPage(n);
-    });
-
-    $('to-mushaf').addEventListener('click', function () {
-        var n = current.n || 1, a = current.a || 1;
-        showTab('mushaf');
-        loadQuran().then(function () {
-            buildIndex();
-            showPage(pageOf(n, a));
-        });
     });
 
     if (document.fonts && document.fonts.ready) {
