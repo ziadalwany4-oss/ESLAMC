@@ -1,5 +1,8 @@
-// غيّر رقم النسخة عند أي تعديل على الملفات، ليأخذ المستخدمون النسخة الجديدة
-const VERSION = 'hisn-v12';
+// غيّر رقم النسخة عند أي تعديل على ملفات الموقع، ليأخذ المستخدمون النسخة الجديدة
+const VERSION = 'hisn-v14';
+
+// صفحات المصحف ليها كاش مستقل، ومش بيتمسح أبدًا مع تحديث نسخة الموقع
+const PAGES_CACHE = 'hisn-pages-v1';
 
 const CORE_FILES = [
   './',
@@ -26,9 +29,8 @@ self.addEventListener('install', (event) => {
     caches.open(VERSION).then((cache) =>
       // cache: 'reload' عشان نجيب الملفات الجديدة فعلًا ومن كاش المتصفح (GitHub Pages بيحفظ 10 دقايق)
       cache.addAll(CORE_FILES.map((url) => new Request(url, { cache: 'reload' })))
-    )
+    ).then(() => self.skipWaiting())
   );
-  // لا نستخدم skipWaiting هنا: النسخة الجديدة تنتظر حتى يضغط المستخدم "تحديث الآن"
 });
 
 self.addEventListener('message', (event) => {
@@ -40,7 +42,12 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          // نمسح نسخ الموقع القديمة بس — كاش صفحات المصحف بيفضل زي ما هو
+          .filter((k) => k !== VERSION && k !== PAGES_CACHE && /^hisn-v\d+$/.test(k))
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -49,19 +56,21 @@ function isCacheable(response) {
   return response && (response.ok || response.type === 'opaque');
 }
 
+function isPageImage(url) {
+  return url.pathname.indexOf('/quran-pages/') !== -1;
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
-  // 1) فتح الصفحة: من الإنترنت أولاً (لنحصل على آخر تحديث)، وإلا من الحفظ
-  //    ولو الإنترنت بطيء أكتر من NAVIGATE_TIMEOUT نفتح من الحفظ فورًا
+  // 1) فتح صفحة: من الإنترنت أولاً (لنحصل على آخر تحديث)، وإلا من الحفظ
   if (request.mode === 'navigate') {
     const network = fetch(request).then((response) => {
       if (response.ok) {
         const copy = response.clone();
-        const url = new URL(request.url);
         const key = url.pathname.endsWith('/') ? './index.html' : './' + url.pathname.split('/').pop();
         caches.open(VERSION).then((cache) => cache.put(key, copy));
       }
@@ -72,22 +81,41 @@ self.addEventListener('fetch', (event) => {
       setTimeout(() => reject(new Error('timeout')), NAVIGATE_TIMEOUT)
     );
 
+    // لو مفيش نت: ندوّر على نفس الصفحة في الحفظ (بأي query string)،
+    // ولو مش موجودة نرجّع الصفحة المطلوبة نفسها، وبعدها الرئيسية
+    const fallbackKey = /quran\.html$/.test(url.pathname) ? './quran.html' : './index.html';
+    const cached = caches.match(request, { ignoreSearch: true })
+      .then((hit) => hit || caches.match(fallbackKey, { ignoreSearch: true }))
+      .then((hit) => hit || caches.match('./index.html'));
+
     event.respondWith(
-      Promise.race([network, timeout]).catch(() =>
-        // لو مفيش حفظ لسه (أول فتحة) نستنى الإنترنت لحد ما يخلص
-        caches.match(request).then((cached) => cached || caches.match('./index.html')).then((cached) => cached || network)
-      )
+      Promise.race([network, timeout]).catch(() => cached.then((hit) => hit || network))
     );
-    // نخلي الـ Service Worker شغال لحد ما التحميل في الخلفية يخلص ويتحفظ
     event.waitUntil(network.catch(() => {}));
     return;
   }
 
-  // 2) ملفات موقعنا: من الحفظ أولاً
+  // 2) صور المصحف: كاش مستقل بيعيش مهما اتحدّث الموقع
+  if (url.origin === self.location.origin && isPageImage(url)) {
+    event.respondWith(
+      caches.open(PAGES_CACHE).then((cache) =>
+        cache.match(request, { ignoreSearch: true }).then((hit) => {
+          if (hit) return hit;
+          return fetch(request).then((response) => {
+            if (isCacheable(response)) cache.put(request, response.clone());
+            return response;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // 3) باقي ملفات موقعنا: من الحفظ أولاً
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
+      caches.match(request, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
         return fetch(request).then((response) => {
           if (isCacheable(response)) {
             const copy = response.clone();
@@ -100,24 +128,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3) الخطوط والأيقونات: نعرض المحفوظ فوراً ونحدّثه في الخلفية
+  // 4) الخطوط والأيقونات: نعرض المحفوظ فوراً ونحدّثه في الخلفية
   if (CDN_HOSTS.includes(url.hostname)) {
     event.respondWith(
       caches.open(VERSION).then((cache) =>
-        cache.match(request).then((cached) => {
+        cache.match(request).then((hit) => {
           const network = fetch(request)
             .then((response) => {
               if (isCacheable(response)) cache.put(request, response.clone());
               return response;
             })
-            .catch(() => cached);
-          return cached || network;
+            .catch(() => hit);
+          return hit || network;
         })
       )
     );
     return;
   }
 
-  // 4) أي شيء آخر (مواقيت الصلاة، بث الإذاعة، Google Analytics) يمر كما هو بدون حفظ
-  //    ملاحظة: مواقيت الصلاة بتتحفظ جوه الصفحة نفسها (localStorage) مش هنا
+  // 5) أي شيء آخر (مواقيت الصلاة، بث الإذاعة، Google Analytics) يمر كما هو بدون حفظ
 });
