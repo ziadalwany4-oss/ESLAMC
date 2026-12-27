@@ -483,6 +483,10 @@
         transition: opacity .25s var(--ease), transform .15s var(--ease);
     }
     .m-fs:active { transform: scale(.93); }
+    .m-fs svg { display: block; width: 20px; height: 20px; }
+    .m-fs .ico-min { display: none; }
+    body.mfs-on .m-fs .ico-max { display: none; }
+    body.mfs-on .m-fs .ico-min { display: block; }
 
     /* ===== وضع ملء الشاشة ===== */
     body.mfs-on { background: #08110c; overflow: hidden; }
@@ -510,7 +514,7 @@
         position: fixed;
         top: max(10px, env(safe-area-inset-top));
         left: max(10px, env(safe-area-inset-left));
-        opacity: .55;
+        opacity: .72;
     }
     body.mfs-on .m-fs:hover,
     body.mfs-on .m-fs:focus-visible { opacity: 1; }
@@ -546,7 +550,7 @@
                     <div class="m-state-in" id="m-state-text"></div>
                     <button id="m-retry" type="button" hidden>حاول تاني</button>
                 </div>
-                <button class="m-fs" id="m-fs" type="button" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>
+                <button class="m-fs" id="m-fs" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="ico-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg><svg class="ico-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M20 9h-5V4"/><path d="M15 20v-5h5"/><path d="M4 15h5v5"/></svg></button>
             </div>
             <div class="m-nav">
                 <button id="m-prev" type="button">› السابقة</button>
@@ -1169,7 +1173,6 @@
     function setImmersive(on) {
         document.body.classList.toggle('mfs-on', on);
         var b = $('m-fs');
-        b.textContent = on ? '✕' : '⛶';
         b.setAttribute('aria-label', on ? 'خروج من ملء الشاشة' : 'ملء الشاشة');
         b.title = on ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
         sizePage();
