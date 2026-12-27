@@ -1,9 +1,11 @@
 // غيّر رقم النسخة عند أي تعديل على الملفات، ليأخذ المستخدمون النسخة الجديدة
-const VERSION = 'hisn-v8';
+const VERSION = 'hisn-v11';
 
 const CORE_FILES = [
   './',
   './index.html',
+  './quran.html',
+  './fonts/amiri-quran.woff2',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -59,7 +61,9 @@ self.addEventListener('fetch', (event) => {
     const network = fetch(request).then((response) => {
       if (response.ok) {
         const copy = response.clone();
-        caches.open(VERSION).then((cache) => cache.put('./index.html', copy));
+        const url = new URL(request.url);
+        const key = url.pathname.endsWith('/') ? './index.html' : './' + url.pathname.split('/').pop();
+        caches.open(VERSION).then((cache) => cache.put(key, copy));
       }
       return response;
     });
@@ -71,7 +75,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       Promise.race([network, timeout]).catch(() =>
         // لو مفيش حفظ لسه (أول فتحة) نستنى الإنترنت لحد ما يخلص
-        caches.match('./index.html').then((cached) => cached || network)
+        caches.match(request).then((cached) => cached || caches.match('./index.html')).then((cached) => cached || network)
       )
     );
     // نخلي الـ Service Worker شغال لحد ما التحميل في الخلفية يخلص ويتحفظ
