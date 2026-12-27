@@ -1252,6 +1252,58 @@
             }
         }
 
+        /* ============================================================
+           توزيع زياد الأصلي على الشاشات الكبيرة (≥768px)
+           الهيدر والشريط السفلي بعرض الشاشة، المحتوى عمود 720px في النص،
+           والاختصارات الأربعة في صف واحد — مع شكل النسخة الجديدة
+           ============================================================ */
+        @media (min-width: 768px) {
+
+            /* الهيدر: من الطرف للطرف، من غير زوايا، والحد الذهبي تحته */
+            .header {
+                max-width: none;
+                margin: 0 0 20px;
+                border-radius: 0;
+                padding: 64px 15px 28px;
+                border-bottom: 4px solid var(--accent-color);
+                box-shadow: 0 6px 24px rgba(11, 60, 41, 0.12);
+            }
+
+            /* المحتوى: بعرض الشاشة كله، هوامش بس من الجناب */
+            .container {
+                max-width: none;
+                padding: 0 32px;
+            }
+
+            /* الاختصارات الأربعة في صف واحد زي الأصل */
+            .shortcuts {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 12px;
+            }
+            .shortcut {
+                min-height: 108px;
+                font-size: 0.9rem;
+            }
+            .shortcut .ico {
+                width: 56px;
+                height: 56px;
+                font-size: 1.75rem;
+            }
+
+            /* الشريط السفلي: بعرض الشاشة وملزوق في الآخر زي الأصل */
+            .tabbar {
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                transform: none;
+                border-radius: 0;
+                padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px));
+                border-top: 1px solid var(--line);
+                box-shadow: 0 -6px 24px rgba(11, 60, 41, 0.10);
+            }
+        }
+
     </style>
 </head>
 
