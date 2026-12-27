@@ -32,9 +32,9 @@
 
         /* ---------- الألوان والقياسات ---------- */
         :root {
-            --bg: #f8fafc;
+            --bg: #eef2ee;
             --surface: #ffffff;
-            --surface-2: #f4f6f9;
+            --surface-2: #f1f5f1;
             --text: #2d3748;
             --text-main: #2d3748;
             --muted: #718096;
@@ -101,12 +101,13 @@
             line-height: 1.75;
             overflow-x: hidden;
             position: relative;
-            padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
             transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
         }
 
         /* إضاءة خفيفة في أول الصفحة بدل الخلفية المسطحة */
         body::before {
+            display: none;
             content: '';
             position: absolute;
             top: 0;
@@ -144,16 +145,17 @@
 
         /* ---------- الهيدر ---------- */
         .header {
-            background: var(--brand-grad);
+            background: linear-gradient(160deg, #0b3c29, #08301f);
             color: #fff;
-            padding: 62px 18px 26px;
+            padding: 58px 18px 26px;
             text-align: center;
-            border-bottom: 3px solid var(--accent-color);
-            border-radius: 0 0 26px 26px;
-            margin-bottom: 18px;
+            border-bottom: none;
+            border-radius: 28px;
+            max-width: 720px;
+            margin: 14px auto 0;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(11, 60, 41, 0.20);
+            box-shadow: 0 14px 34px rgba(11, 60, 41, 0.20);
         }
 
         .header::after {
@@ -211,7 +213,7 @@
         #sleep {
             position: absolute;
             top: calc(12px + env(safe-area-inset-top, 0px));
-            left: 12px;
+            left: max(12px, calc(50% - 348px));
             z-index: 950;
             display: inline-flex;
             align-items: center;
@@ -283,11 +285,13 @@
         /* ---------- شريط الصلاة القادمة ---------- */
         .next-prayer-banner {
             position: relative;
+            border-radius: 22px;
+            box-shadow: 0 12px 30px rgba(11, 60, 41, 0.08);
             background: var(--surface);
             border: 1px solid var(--line);
             border-right: 3px solid var(--accent-color);
             border-radius: var(--radius-sm);
-            padding: 12px 18px 16px;
+            padding: 14px 18px;
             text-align: center;
             margin-bottom: 14px;
             box-shadow: var(--shadow-sm);
@@ -301,29 +305,99 @@
             transition: var(--transition), transform 0.15s var(--ease);
         }
 
-        .next-prayer-progress {
-            position: absolute;
-            left: 16px;
-            right: 16px;
-            bottom: 8px;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(0, 0, 0, 0.06);
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            overflow: hidden;
+        /* كارت الصلاة القادمة: دايرة تقدّم */
+        .ring-card {
+            display: block;
+            background: var(--surface);
+            border: none;
+            border-radius: 28px;
+            padding: 22px 18px 18px;
+            margin: 14px 0 0;
+            text-align: center;
+            box-shadow: 0 14px 34px rgba(11, 60, 41, 0.10);
         }
 
-        html[data-theme="dark"] .next-prayer-progress {
-            background: rgba(255, 255, 255, 0.10);
-            border-color: rgba(255, 255, 255, 0.06);
+        .ring-card .ring {
+            position: relative;
+            width: 238px;
+            height: 238px;
+            max-width: 100%;
+            margin: 2px auto 0;
         }
 
-        .next-prayer-progress-fill {
+        .ring-card svg {
+            width: 100%;
             height: 100%;
-            width: 0;
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(11, 60, 41, 0.08);
+            stroke-width: 10;
+        }
+
+        html[data-theme="dark"] .ring-bg {
+            stroke: rgba(255, 255, 255, 0.10);
+        }
+
+        .ring-fg {
+            fill: none;
+            stroke: url(#prayerRingGrad);
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .ring-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 0 26px;
+        }
+
+        .ring-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .ring-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1.3;
+        }
+
+        .ring-left {
+            font-size: 1.06rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.6;
+            margin-top: 2px;
+        }
+
+        .ring-pct {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-top: 4px;
+            min-height: 1em;
+        }
+
+        .ring-time {
+            margin-top: 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: var(--surface-2);
             border-radius: 999px;
-            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
-            transition: width 1s linear;
+            display: inline-block;
+            padding: 8px 16px;
         }
 
         .next-prayer-banner[data-go] {
@@ -343,11 +417,10 @@
         /* ---------- الكروت ---------- */
         .card {
             background: var(--surface);
-            padding: 18px;
-            border-radius: var(--radius);
-            border: 1px solid var(--line);
-            border-top: 3px solid var(--primary-color);
-            box-shadow: var(--shadow-sm);
+            padding: 24px 20px;
+            border-radius: 28px;
+            border: none;
+            box-shadow: 0 12px 30px rgba(11, 60, 41, 0.08);
             text-align: center;
             display: flex;
             flex-direction: column;
@@ -357,7 +430,7 @@
 
         .card h2 {
             color: var(--primary-color);
-            font-size: 1.02rem;
+            font-size: 1.06rem;
             margin-bottom: 12px;
             font-weight: 700;
             line-height: 1.6;
@@ -467,10 +540,10 @@
             background: var(--brand-grad);
             color: #fff;
             border: none;
-            padding: 13px 20px;
-            font-size: 0.95rem;
+            padding: 14px 20px;
+            font-size: 1rem;
             font-weight: 700;
-            border-radius: var(--radius-sm);
+            border-radius: 20px;
             cursor: pointer;
             width: 100%;
             text-decoration: none;
@@ -588,9 +661,9 @@
             width: 100%;
             background: var(--surface-2);
             border-radius: 999px;
-            height: 10px;
+            height: 7px;
             overflow: hidden;
-            border: 1px solid var(--line);
+            border: none;
         }
 
         .progress-bar {
@@ -847,27 +920,27 @@
         /* ---------- اختصارات الرئيسية ---------- */
         .shortcuts {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
         .shortcut {
             background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            padding: 14px 4px;
-            min-height: 82px;
+            border: none;
+            border-radius: 26px;
+            padding: 20px 8px;
+            min-height: 132px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 10px;
             font-weight: 700;
-            font-size: 0.76rem;
-            color: var(--text);
+            font-size: 0.84rem;
+            color: var(--primary-color);
             cursor: pointer;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition), transform 0.15s var(--ease), border-color 0.2s var(--ease);
+            box-shadow: 0 12px 28px rgba(11, 60, 41, 0.08);
+            transition: var(--transition), transform 0.15s var(--ease);
         }
 
         .shortcut:hover {
@@ -875,13 +948,30 @@
         }
 
         .shortcut .ico {
-            font-size: 1.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(11, 60, 41, 0.06);
+            font-size: 2rem;
             line-height: 1;
+        }
+
+        html[data-theme="dark"] .shortcut .ico {
+            background: rgba(255, 255, 255, 0.07);
         }
 
         .shortcut:active {
             transform: scale(0.96);
         }
+
+        /* نفس ترتيب الأقسام القديم بالظبط (المواقيت يمين، وبعده القبلة...) */
+        .shortcut[data-go="prayers"] { order: 1; }
+        .shortcut[data-go="qibla"]   { order: 2; }
+        .shortcut[data-go="tasbeeh"] { order: 3; }
+        .shortcut[data-go="azkar"]   { order: 4; }
 
         .support-details {
             display: block;
@@ -908,18 +998,20 @@
         /* ---------- شريط التنقل ---------- */
         .tabbar {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(calc(100% - 24px), 696px);
+            border-radius: 26px;
+            padding: 6px;
+            border-top: none;
             z-index: 900;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             background: var(--tabbar-bg);
             -webkit-backdrop-filter: blur(16px) saturate(150%);
             backdrop-filter: blur(16px) saturate(150%);
-            border-top: 1px solid var(--line);
-            box-shadow: 0 -6px 24px rgba(16, 24, 40, 0.07);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+            box-shadow: 0 14px 34px rgba(11, 60, 41, 0.16);
             transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
         }
 
@@ -927,8 +1019,8 @@
             position: relative;
             background: none;
             border: none;
-            min-height: 62px;
-            padding: 10px 2px 8px;
+            min-height: 58px;
+            padding: 8px 2px 6px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1122,10 +1214,16 @@
         }
 
         #counter-btn {
-            min-height: 76px;
+            min-height: 80px;
             font-size: 1.32rem;
             border-radius: 18px;
             letter-spacing: 0;
+        }
+
+        @media (min-width: 720px) {
+            .ring-card .ring { width: 264px; height: 264px; }
+            .ring-name { font-size: 1.95rem; }
+            .ring-left { font-size: 1.12rem; }
         }
 
         @media (max-width: 768px) {
@@ -1172,12 +1270,26 @@
     </header>
 
     <main class="container">
-        <div class="next-prayer-banner" id="next-prayer-box" data-go="prayers" role="button" tabindex="0">
-            <i class="fa-solid fa-clock" style="color: var(--accent-color);"></i>
-            <span id="next-prayer-text" class="js-next-prayer">جارٍ حساب موعد الصلاة القادمة...</span>
-            <div class="next-prayer-progress" role="progressbar" aria-label="التقدم حتى الصلاة القادمة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div class="next-prayer-progress-fill" id="next-prayer-progress-fill"></div>
+        <div class="next-prayer-banner ring-card" id="next-prayer-box" data-go="prayers" role="button" tabindex="0">
+            <div class="ring">
+                <svg viewBox="0 0 132 132" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="prayerRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#d4af37"/>
+                            <stop offset="100%" stop-color="#0b3c29"/>
+                        </linearGradient>
+                    </defs>
+                    <circle class="ring-bg" cx="66" cy="66" r="58"></circle>
+                    <circle class="ring-fg" id="next-prayer-ring" cx="66" cy="66" r="58" stroke-dasharray="364.42" stroke-dashoffset="364.42"></circle>
+                </svg>
+                <div class="ring-text">
+                    <span class="ring-label">الصلاة القادمة</span>
+                    <strong class="ring-name" id="next-prayer-name">—</strong>
+                    <span class="ring-left" id="next-prayer-left">جارٍ حساب موعد الصلاة القادمة...</span>
+                    <span class="ring-pct" id="next-prayer-pct"></span>
+                </div>
             </div>
+            <p class="ring-time" id="next-prayer-time">⏰ —</p>
         </div>
 
         <button type="button" id="install-btn" class="share-btn install-btn" hidden>
@@ -1646,6 +1758,10 @@ function showPrayerError() {
     <button type="button" id="retry-prayer-btn" class="btn-secondary" style="margin-top: 6px;">🔄 إعادة المحاولة</button>
     `;
     setNextPrayer('تعذّر حساب موعد الصلاة القادمة');
+    const ringLeftEl = document.getElementById('next-prayer-left');
+    if (ringLeftEl) ringLeftEl.textContent = 'تعذّر حساب موعد الصلاة القادمة';
+    const ringNameEl = document.getElementById('next-prayer-name');
+    if (ringNameEl) ringNameEl.textContent = '—';
     document.getElementById('retry-prayer-btn').addEventListener('click', () => {
         fetchPrayerTimes(userCoords.lat, userCoords.lon);
     });
@@ -1829,18 +1945,27 @@ function startPrayerCountdown() {
 
         setNextPrayer(`متبقي على صلاة <span>${nextPrayer.name}</span>: ${timeStr}`);
 
-        // شريط التقدم: نسبة الوقت اللي عدّ من آخر صلاة لحد الصلاة الجاية
-        const progressFill = document.getElementById('next-prayer-progress-fill');
-        if (progressFill) {
-            const spanSecs = nextSecs - prevSecs;
-            const passedSecs = totalCurrentSecs - prevSecs;
-            let pct = spanSecs > 0 ? (passedSecs / spanSecs) * 100 : 0;
-            pct = Math.max(0, Math.min(100, pct));
-            progressFill.style.width = pct.toFixed(2) + '%';
-            if (progressFill.parentElement) {
-                progressFill.parentElement.setAttribute('aria-valuenow', String(Math.round(pct)));
-            }
-        }
+        // حلقة التقدم + نصوص كارت الصلاة القادمة في الرئيسية
+        const spanSecs = nextSecs - prevSecs;
+        const passedSecs = totalCurrentSecs - prevSecs;
+        let pct = spanSecs > 0 ? (passedSecs / spanSecs) * 100 : 0;
+        pct = Math.max(0, Math.min(100, pct));
+
+        const RING_CIRC = 364.42; // محيط الدايرة (نصف قطر 58)
+        const ringEl = document.getElementById('next-prayer-ring');
+        if (ringEl) ringEl.style.strokeDashoffset = String(RING_CIRC * (1 - pct / 100));
+
+        const ringName = document.getElementById('next-prayer-name');
+        if (ringName) ringName.textContent = nextPrayer.name;
+
+        const ringLeft = document.getElementById('next-prayer-left');
+        if (ringLeft) ringLeft.textContent = `باقي ${timeStr}`;
+
+        const ringPct = document.getElementById('next-prayer-pct');
+        if (ringPct) ringPct.textContent = `${Math.round(100 - pct)}٪ من الوقت باقي`;
+
+        const ringTime = document.getElementById('next-prayer-time');
+        if (ringTime) ringTime.textContent = `⏰ ${nextPrayer.name} ${formatTime(nextPrayer.time)}`;
     }, 1000);
 }
 
