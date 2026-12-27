@@ -1,5 +1,5 @@
 // غيّر رقم النسخة عند أي تعديل على الملفات، ليأخذ المستخدمون النسخة الجديدة
-const VERSION = 'hisn-v11';
+const VERSION = 'hisn-v12';
 
 const CORE_FILES = [
   './',

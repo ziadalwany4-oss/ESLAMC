@@ -458,6 +458,63 @@
         color: var(--muted);
         font-variant-numeric: tabular-nums;
     }
+    /* ===== زرار ملء الشاشة ===== */
+    .m-fs {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 4;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 12px;
+        border: 1.5px solid rgba(11, 60, 41, .22);
+        background: rgba(255, 255, 255, .93);
+        color: #0b3c29;
+        font-family: inherit;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(11, 60, 41, .18);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        transition: opacity .25s var(--ease), transform .15s var(--ease);
+    }
+    .m-fs:active { transform: scale(.93); }
+
+    /* ===== وضع ملء الشاشة ===== */
+    body.mfs-on { background: #08110c; overflow: hidden; }
+    body.mfs-on .topbar,
+    body.mfs-on .seg,
+    body.mfs-on .m-nav,
+    body.mfs-on .m-off,
+    body.mfs-on .credit { display: none !important; }
+    body.mfs-on .mushaf-wrap {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        padding: 0;
+        gap: 0;
+        max-width: none;
+        justify-content: center;
+        background: #08110c;
+    }
+    body.mfs-on .mushaf {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    body.mfs-on .m-fs {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        opacity: .55;
+    }
+    body.mfs-on .m-fs:hover,
+    body.mfs-on .m-fs:focus-visible { opacity: 1; }
+
     @media (max-width: 430px) {
         .seg button { font-size: .76rem; padding: 9px 2px; }
     }
@@ -489,6 +546,7 @@
                     <div class="m-state-in" id="m-state-text"></div>
                     <button id="m-retry" type="button" hidden>حاول تاني</button>
                 </div>
+                <button class="m-fs" id="m-fs" type="button" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>
             </div>
             <div class="m-nav">
                 <button id="m-prev" type="button">› السابقة</button>
@@ -1009,6 +1067,15 @@
         var frame = $('mushaf');
         var wrap = frame.parentNode;
         var nav = wrap.querySelector('.m-nav');
+        // وضع ملء الشاشة: الصفحة تاخد أكبر مقاس ممكن في الشاشة كلها
+        if (document.body.classList.contains('mfs-on')) {
+            var vw = window.innerWidth, vh = window.innerHeight;
+            var fw = Math.min(vw, vh * RATIO);
+            var fh = Math.round(fw / RATIO);
+            frame.style.width = Math.round(fw) + 'px';
+            frame.style.height = fh + 'px';
+            return;
+        }
         var top = frame.getBoundingClientRect().top;
         var availH = window.innerHeight - top - nav.offsetHeight - 26;
         var availW = wrap.clientWidth - 32;
@@ -1094,7 +1161,55 @@
         goPage(dx < 0 ? page + 1 : page - 1);
     }, { passive: true });
 
+    // ===== ملء الشاشة =====
+    var fsEl = document.documentElement;
+    function fsActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+    function setImmersive(on) {
+        document.body.classList.toggle('mfs-on', on);
+        var b = $('m-fs');
+        b.textContent = on ? '✕' : '⛶';
+        b.setAttribute('aria-label', on ? 'خروج من ملء الشاشة' : 'ملء الشاشة');
+        b.title = on ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
+        sizePage();
+    }
+    function enterFs() {
+        setImmersive(true);
+        var req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen || fsEl.msRequestFullscreen;
+        if (req) {
+            try {
+                var p = req.call(fsEl);
+                if (p && p.catch) p.catch(function () {});
+            } catch (err) {}
+        }
+    }
+    function exitFs() {
+        setImmersive(false);
+        if (fsActive()) {
+            var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+            if (ex) {
+                try {
+                    var p2 = ex.call(document);
+                    if (p2 && p2.catch) p2.catch(function () {});
+                } catch (err) {}
+            }
+        }
+    }
+    function toggleFs() {
+        if (document.body.classList.contains('mfs-on')) exitFs(); else enterFs();
+    }
+    $('m-fs').addEventListener('click', function (e) { e.stopPropagation(); toggleFs(); });
+    ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(function (ev) {
+        document.addEventListener(ev, function () {
+            // لو خرج من الفل سكرين بالكيبورد (Esc) نرجّع الشكل العادي كمان
+            if (!fsActive() && document.body.classList.contains('mfs-on')) setImmersive(false);
+            else sizePage();
+        });
+    });
+
     document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.body.classList.contains('mfs-on')) { exitFs(); return; }
         if ($('tab-mushaf').hidden) return;
         if (e.key === 'ArrowLeft') goPage(page + 1);
         else if (e.key === 'ArrowRight') goPage(page - 1);
