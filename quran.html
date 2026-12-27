@@ -588,6 +588,595 @@
 
 <header class="topbar">
     <a class="pill" href="index.html">← الرئيسية</a>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>📖 القرآن الكريم — حصن المسلم</title>
+<meta name="theme-color" content="#0b3c29">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>
+    @font-face {
+        font-family: 'Amiri Quran';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('fonts/amiri-quran.woff2') format('woff2');
+    }
+    :root {
+        --primary-color: #0b3c29;
+        --accent-color: #d4af37;
+        --bg: #eef2ee;
+        --surface: #ffffff;
+        --surface-2: #f4f7f4;
+        --line: #e2e8e2;
+        --text: #12211a;
+        --muted: #6b7d73;
+        --shadow: 0 12px 30px rgba(11, 60, 41, 0.08);
+        --radius: 28px;
+        --ease: cubic-bezier(.22,.61,.36,1);
+    }
+
+    html[data-theme="dark"] {
+        --bg: #0b1117;
+        --surface: #131b2e;
+        --surface-2: #1a2338;
+        --line: #26314a;
+        --text: #e8eef5;
+        --muted: #9fb0c4;
+        --primary-color: #10b981;
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.7;
+        transition: background-color .3s var(--ease), color .3s var(--ease);
+    }
+
+    /* ---------- الهيدر ---------- */
+    .topbar {
+        background: linear-gradient(160deg, #0b3c29, #08301f);
+        color: #fff;
+        padding: 18px 18px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 4px solid var(--accent-color);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .topbar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.3px);
+        background-size: 18px 18px;
+    }
+
+    .topbar h1 {
+        font-size: 1.15rem;
+        margin: 0;
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .topbar .pill {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        min-height: 40px;
+        border-radius: 999px;
+        border: 1.5px solid var(--accent-color);
+        background: rgba(255,255,255,.10);
+        color: #fff;
+        font-family: inherit;
+        font-size: .8rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .topbar .pill:active { transform: scale(.96); }
+
+    /* ---------- تبويبات داخلية ---------- */
+    .seg {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        padding: 14px 16px 4px;
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+    .seg button {
+        font-family: inherit;
+        font-size: .86rem;
+        font-weight: 700;
+        padding: 10px 6px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        transition: var(--transition, all .2s var(--ease));
+    }
+
+    .seg button.on {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #fff;
+    }
+
+    main {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 14px 16px 90px;
+    }
+
+    .card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        margin-bottom: 14px;
+    }
+
+    .searchbox {
+        width: 100%;
+        font-family: inherit;
+        font-size: 1rem;
+        padding: 13px 16px;
+        border-radius: 16px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-2);
+        color: var(--text);
+        margin-bottom: 12px;
+    }
+
+    .searchbox:focus { outline: none; border-color: var(--accent-color); }
+
+    /* ---------- قائمة السور ---------- */
+    .surah-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+    .surah-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: right;
+        font-family: inherit;
+        font-size: 1rem;
+        padding: 12px 14px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+        transition: var(--transition, all .2s var(--ease));
+    }
+
+    .surah-row:hover { border-color: var(--accent-color); }
+
+    .surah-num {
+        flex: 0 0 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--primary-color);
+        color: #fff;
+        font-size: .82rem;
+        font-weight: 800;
+    }
+
+    .surah-name { font-weight: 800; flex: 1; }
+
+    .surah-meta { font-size: .74rem; color: var(--muted); font-weight: 700; }
+
+    .sr-text {
+        flex: 0 0 auto;
+        font-size: .7rem;
+        font-weight: 800;
+        color: var(--muted);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 9px;
+        background: var(--surface);
+        line-height: 1.4;
+    }
+    .surah-row:hover .sr-text { border-color: var(--accent-color); color: var(--primary-color); }
+
+    /* ---------- القارئ ---------- */
+    .reader-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        font-family: inherit;
+        font-size: .84rem;
+        font-weight: 800;
+        padding: 9px 15px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn.gold { border-color: var(--accent-color); color: #8a6d12; background: rgba(212,175,55,.10); }
+    .btn.green { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+    .btn[disabled] { opacity: .45; cursor: default; }
+
+    .bismillah {
+        font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+        font-size: 1.5rem;
+        text-align: center;
+        color: var(--primary-color);
+        margin: 6px 0 18px;
+    }
+
+    .ayah {
+        font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+        font-size: 1.55rem;
+        line-height: 2.5;
+        text-align: right;
+        padding: 10px 6px;
+        border-radius: 14px;
+        transition: background-color .2s var(--ease);
+    }
+
+    .ayah.hl { background: rgba(212,175,55,.14); }
+
+    .ayah-num {
+        display: inline-grid;
+        place-items: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 6px;
+        margin: 0 6px;
+        border-radius: 50%;
+        border: 1.5px solid var(--accent-color);
+        color: var(--accent-color);
+        font-family: 'Cairo', sans-serif;
+        font-size: .78rem;
+        font-weight: 800;
+        vertical-align: middle;
+        line-height: 1;
+    }
+
+    .ayah-mark {
+        border: none;
+        background: none;
+        color: var(--muted);
+        font-size: 1rem;
+        cursor: pointer;
+        padding: 2px 4px;
+        vertical-align: middle;
+    }
+
+    .ayah-mark.on { color: var(--accent-color); }
+
+    /* ---------- نتائج البحث ---------- */
+    .result {
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        margin-bottom: 8px;
+        cursor: pointer;
+    }
+
+    .result .where { font-size: .76rem; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+    .result .txt {
+        font-family: 'Amiri Quran', 'Amiri', serif;
+        font-size: 1.18rem;
+        line-height: 2.1;
+    }
+    .result mark { background: rgba(212,175,55,.35); color: inherit; border-radius: 4px; }
+
+    /* ---------- الورد ---------- */
+    .wird-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .wird-opt {
+        font-family: inherit; font-size: .85rem; font-weight: 800;
+        padding: 9px 16px; border-radius: 999px; cursor: pointer;
+        border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text);
+    }
+    .wird-opt.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+
+    .wird-line { font-size: .95rem; font-weight: 700; margin: 6px 0; }
+    .wird-preview {
+        font-family: 'Amiri Quran', 'Amiri', serif;
+        font-size: 1.2rem; line-height: 2.1; color: var(--text);
+        background: var(--surface-2); border-radius: 16px; padding: 12px; margin: 10px 0;
+    }
+
+    .muted { color: var(--muted); font-size: .84rem; font-weight: 700; }
+    .center { text-align: center; }
+
+    .credit {
+        text-align: center;
+        font-size: .74rem;
+        color: var(--muted);
+        padding: 18px 16px 28px;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+    }
+    .credit a { color: var(--primary-color); font-weight: 800; }
+
+    .loading { text-align: center; padding: 30px 0; color: var(--muted); font-weight: 700; }
+
+    @media (min-width: 768px) {
+        .topbar { padding: 22px 28px; }
+        .topbar h1 { font-size: 1.45rem; }
+        .seg { padding: 18px 28px 4px; gap: 10px; }
+        .seg button { font-size: .95rem; padding: 12px 8px; }
+        main { padding: 18px 28px 100px; }
+        .surah-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .ayah { font-size: 1.9rem; line-height: 2.6; }
+        .bismillah { font-size: 1.9rem; }
+    }
+
+    @media (min-width: 1200px) {
+        .surah-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .ayah { font-size: 2.1rem; }
+    }
+
+    /* ===== المصحف ===== */
+    .mushaf-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px 14px;
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+    .mushaf {
+        position: relative;
+        width: 320px;
+        height: 478px;
+        background: #fff;
+        border: 1px solid rgba(212, 175, 55, .55);
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(11, 60, 41, .18);
+        overflow: hidden;
+        touch-action: pan-y pinch-zoom;
+    }
+    .mushaf img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #fff;
+    }
+    .m-state {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 22px;
+        text-align: center;
+        background: #fdf8ea;
+        color: #14261f;
+        font-size: .88rem;
+        font-weight: 700;
+        line-height: 1.9;
+    }
+    .m-state[hidden] { display: none; }
+    .m-spin {
+        width: 26px;
+        height: 26px;
+        border: 3px solid rgba(11, 60, 41, .18);
+        border-top-color: #0b3c29;
+        border-radius: 50%;
+        display: inline-block;
+        animation: mspin .8s linear infinite;
+    }
+    @keyframes mspin { to { transform: rotate(360deg); } }
+    #m-retry {
+        font-family: inherit;
+        font-size: .85rem;
+        font-weight: 800;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: none;
+        background: #0b3c29;
+        color: #fff;
+        cursor: pointer;
+    }
+    .m-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        max-width: 520px;
+    }
+    .m-nav button {
+        flex: 1 1 0;
+        font-family: inherit;
+        font-size: .86rem;
+        font-weight: 800;
+        padding: 10px 8px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+    }
+    .m-nav button:disabled { opacity: .4; cursor: default; }
+    .m-off { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 520px; }
+    #m-dl {
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 800;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1.5px dashed var(--line);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+    }
+    #m-dl:disabled { opacity: .5; cursor: default; }
+    .m-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(11,60,41,.12); overflow: hidden; }
+    .m-bar i { display: block; height: 100%; width: 0; background: #0b3c29; transition: width .2s linear; }
+    .m-bar[hidden] { display: none; }
+    .m-dl-note { font-size: .74rem; font-weight: 700; color: var(--muted); min-height: 1em; }
+    .m-pageno {
+        flex: 0 0 auto;
+        min-width: 76px;
+        text-align: center;
+        font-size: .78rem;
+        font-weight: 800;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+    /* ===== زرار ملء الشاشة ===== */
+    .m-fs {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 4;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 12px;
+        border: 1.5px solid rgba(11, 60, 41, .22);
+        background: rgba(255, 255, 255, .93);
+        color: #0b3c29;
+        font-family: inherit;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(11, 60, 41, .18);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        transition: opacity .25s var(--ease), transform .15s var(--ease);
+    }
+    .m-fs:active { transform: scale(.93); }
+    .m-fs svg { display: block; width: 20px; height: 20px; }
+
+    /* ===== علامة الصفحة ===== */
+    .m-bm {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 4;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 12px;
+        border: 1.5px solid rgba(11, 60, 41, .22);
+        background: rgba(255, 255, 255, .93);
+        color: #0b3c29;
+        font-size: 1.05rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(11, 60, 41, .18);
+        opacity: .8;
+        transition: opacity .25s var(--ease), transform .15s var(--ease), background-color .2s var(--ease);
+    }
+    .m-bm:active { transform: scale(.93); }
+    .m-bm.on { background: #fff6dc; border-color: var(--accent-color); opacity: 1; }
+    body.mfs-on .m-bm {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        opacity: .72;
+    }
+    body.mfs-on .m-bm.on { opacity: 1; }
+
+    /* ===== العلامات ===== */
+    .mk-head { font-size: .82rem; font-weight: 800; color: var(--primary-color); margin-bottom: 8px; }
+    .pm-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pm-chip {
+        font-family: inherit;
+        font-size: .78rem;
+        font-weight: 800;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1.5px solid var(--accent-color);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+    }
+    .m-fs .ico-min { display: none; }
+    body.mfs-on .m-fs .ico-max { display: none; }
+    body.mfs-on .m-fs .ico-min { display: block; }
+
+    /* ===== وضع ملء الشاشة ===== */
+    body.mfs-on { background: #08110c; overflow: hidden; }
+    body.mfs-on .topbar,
+    body.mfs-on .seg,
+    body.mfs-on .m-nav,
+    body.mfs-on .m-off,
+    body.mfs-on .credit { display: none !important; }
+    body.mfs-on .mushaf-wrap {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        padding: 0;
+        gap: 0;
+        max-width: none;
+        justify-content: center;
+        background: #08110c;
+    }
+    body.mfs-on .mushaf {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    body.mfs-on .m-fs {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        opacity: .72;
+    }
+    body.mfs-on .m-fs:hover,
+    body.mfs-on .m-fs:focus-visible { opacity: 1; }
+
+    @media (max-width: 430px) {
+        .seg button { font-size: .76rem; padding: 9px 2px; }
+    }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <a class="pill" href="index.html">← الرئيسية</a>
     <h1>📖 القرآن الكريم</h1>
     <button class="pill" id="theme-btn" type="button" aria-label="الوضع الليلي">🌙</button>
 </header>
@@ -961,6 +1550,7 @@
     var RATIO = 807 / 1205; // بيتظبط من مقاس الصفحة نفسها لما تتحمّل
     var CUM = null, FLAT = null, page = 1, mushafDrawn = false;
     var K_ALL = 'hisn_q_all';
+    var PAGES_CACHE = 'hisn-pages-v1';
     var dlRunning = false;
 
     // هل المتصفح بيعرض AVIF؟ (صور المصحف كلها AVIF)
@@ -1103,10 +1693,35 @@
     $('m-retry').addEventListener('click', function () { showPage(page); });
 
     // ===== تنزيل المصحف كله للاستخدام من غير نت =====
+    // ===== حالة التحميل =====
+    // مهم: الحالة بتتأكد من الكاش نفسه، مش من لوكال ستوريج بس
+    function pagesCache() {
+        if (!window.caches) return Promise.reject(new Error('no caches'));
+        return caches.open(PAGES_CACHE);
+    }
+
+    function cachedPageCount() {
+        return pagesCache()
+            .then(function (c) { return c.keys(); })
+            .then(function (keys) {
+                return keys.filter(function (r) { return r.url.indexOf('/quran-pages/') !== -1; }).length;
+            })
+            .catch(function () { return 0; });
+    }
+
     function renderDlState() {
         var done = lsGet(K_ALL, 0) === 1;
         $('m-dl').hidden = done || dlRunning;
         $('m-dl-note').textContent = done ? '✅ المصحف كله متحمّل — بيفتح من غير نت' : '';
+        if (!done || dlRunning) return;
+        // لو الكاش اتمسح أو المتصفح نضّفه، نرجّع الزرار تاني
+        cachedPageCount().then(function (n) {
+            if (n >= PAGE_COUNT - 10) return;
+            lsSet(K_ALL, 0);
+            $('m-dl').hidden = false;
+            $('m-dl').disabled = false;
+            $('m-dl-note').textContent = 'المصحف مش محفوظ على الجهاز دلوقتي. نزّله تاني وانت على النت.';
+        });
     }
 
     function downloadAll() {
@@ -1121,10 +1736,19 @@
         function step() {
             if (next > PAGE_COUNT) {
                 if (failed === 0) {
-                    lsSet(K_ALL, 1);
-                    $('m-bar').hidden = true;
-                    dlRunning = false;
-                    renderDlState();
+                    // نتأكد إن الصفحات كلها فعلًا في الكاش قبل ما نقول خلص
+                    cachedPageCount().then(function (n) {
+                        $('m-bar').hidden = true;
+                        dlRunning = false;
+                        if (n >= PAGE_COUNT - 10) {
+                            lsSet(K_ALL, 1);
+                            renderDlState();
+                        } else {
+                            $('m-dl').disabled = false;
+                            $('m-dl').hidden = false;
+                            $('m-dl-note').textContent = 'التحميل ما كملش (اتحفظ ' + arNum(n) + ' صفحة). دوس تاني.';
+                        }
+                    });
                 } else {
                     $('m-dl-note').textContent = 'حصلت مشكلة في ' + arNum(failed) + ' صفحة. دوس تاني كمّل.';
                     $('m-dl').disabled = false;
@@ -1135,9 +1759,11 @@
                 return;
             }
             var p = next++;
-            fetch(pageUrl(p)).then(function (r) {
-                if (!r.ok) failed++;
-                return r.blob ? r.blob() : null;
+            var u = pageUrl(p);
+            fetch(u, { cache: 'no-store' }).then(function (r) {
+                if (!r.ok) throw new Error('bad ' + r.status);
+                // بنحفظ الصفحة بنفسنا في كاش المصحف، مش بنستنى الـ service worker
+                return pagesCache().then(function (c) { return c.put(u, r.clone()); });
             }).catch(function () { failed++; }).then(function () {
                 done++;
                 $('m-bar-i').style.width = Math.round(done / PAGE_COUNT * 100) + '%';
