@@ -1197,7 +1197,8 @@
         var t = e.changedTouches[0];
         var dx = t.clientX - tX, dy = t.clientY - tY;
         if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) || Date.now() - tT > 900) return;
-        goPage(dx < 0 ? page + 1 : page - 1);
+        // زي المصحف: لما تسحب الصفحة لليمين تروح للصفحة اللي بعدها ورقمها يزيد
+        goPage(dx > 0 ? page + 1 : page - 1);
     }, { passive: true });
 
     // ===== ملء الشاشة =====
